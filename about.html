@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why we show the full price | Northfold</title>
+<style>
+  :root {
+    --brand: #17456b; --brand-dark: #0f3250; --brand-tint: #e8f0f6;
+    --ink: #18222d; --muted: #566573; --line: #d9e0e6; --field-line: #84929f;
+    --page: #f2f5f7; --surface: #ffffff; --good: #1b6b47; --bad: #b0291f;
+    --radius: 8px;
+    --font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 var(--font); }
+  h1, h2, h3, p, ul, ol, dl, figure, blockquote { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  a { color: var(--brand); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  .top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .top .wrap { max-width: 1120px; display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 16px; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; color: inherit; }
+  .nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  .nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+  /* Hero */
+  .hero { padding: 64px 0 40px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); background: var(--brand-tint); padding: 5px 12px; border-radius: 999px; }
+  .hero h1 { margin-top: 18px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.025em; font-weight: 680; text-wrap: balance; }
+  .hero p { margin-top: 16px; max-width: 60ch; font-size: 19px; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 24px 0; }
+  .section-head { max-width: 62ch; }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.2; letter-spacing: -.02em; font-weight: 660; }
+  .lead { margin-top: 12px; font-size: 17px; color: var(--muted); }
+  .body p { margin-top: 16px; max-width: 68ch; }
+
+  /* Evidence stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .stat b { display: block; font-size: 46px; line-height: 1; font-weight: 720; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 12px; font-size: 15px; color: var(--muted); }
+  .stat cite { display: block; margin-top: 12px; font-size: 12.5px; font-style: normal; color: var(--field-line); }
+  .stat.fill { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .stat.fill b { color: #fff; }
+  .stat.fill span { color: #d7e4ef; }
+  .source { margin-top: 16px; font-size: 13px; color: var(--muted); max-width: 70ch; }
+
+  /* Timeline of a hidden-fee checkout */
+  .steps { margin-top: 24px; display: grid; gap: 2px; counter-reset: s; }
+  .step { position: relative; background: var(--surface); border: 1px solid var(--line); padding: 18px 20px 18px 64px; }
+  .step:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .step:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-tint); color: var(--brand); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  .step.bad::before { background: #fcedeb; color: var(--bad); }
+  .step b { font-weight: 600; }
+  .step p { margin-top: 2px; color: var(--muted); font-size: 15px; }
+
+  /* Promise features */
+  .features { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .feature { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .tick { width: 26px; height: 26px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; margin-top: 1px; }
+  .tick svg { width: 15px; height: 15px; }
+  .feature b { font-weight: 600; }
+  .feature p { margin-top: 2px; font-size: 15px; color: var(--muted); }
+
+  /* CTA */
+  .cta { margin: 40px 0 8px; background: var(--brand); color: #fff; border-radius: 12px; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .cta h2 { color: #fff; }
+  .cta p { margin-top: 8px; color: #d7e4ef; }
+  .btn { display: inline-block; border-radius: 6px; font-weight: 600; text-decoration: none; padding: 14px 24px; background: #fff; color: var(--brand); white-space: nowrap; }
+  .btn:hover { background: var(--brand-tint); }
+
+  /* Footer */
+  .foot { margin-top: 48px; background: var(--surface); border-top: 1px solid var(--line); padding: 36px 0 28px; }
+  .foot .wrap { max-width: 1120px; }
+  .foot .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: flex-start; }
+  .fnav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 15px; }
+  .fnav a { color: var(--muted); text-decoration: none; }
+  .fnav a:hover { color: var(--ink); }
+  .legal { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 760px) { .stats, .features { grid-template-columns: 1fr; } .cta { padding: 28px; } }
+  @media (max-width: 560px) {
+    .top .wrap { flex-wrap: wrap; gap: 6px 18px; min-height: 0; padding: 10px 0; }
+    .nav { gap: 16px; width: 100%; }
+    .wrap { padding: 0 16px; }
+    .hero { padding: 40px 0 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<!-- Keep brand name and help email in step with CONFIG in no-surprise-checkout.html -->
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="no-surprise-checkout.html">Northfold</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="no-surprise-checkout.html">Checkout</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="mailto:help@example.com">Get help</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Why we built this</span>
+      <h1>The price you decide on should be the price you pay.</h1>
+      <p>Most online stores wait until the very last click to add delivery, tax and fees. We don't. Here is the problem we set out to fix, and the evidence that it is a real one.</p>
+    </div>
+
+    <section aria-labelledby="problem">
+      <div class="section-head">
+        <h2 id="problem">The problem: surprise costs at the final step</h2>
+        <p class="lead">A shopper picks an item, enters their name, email and address, and only then sees shipping, tax and handling fees stacked on top. The number they agreed to in their head is not the number on the Pay button.</p>
+      </div>
+      <div class="body">
+        <p>This is not an accident. Hiding the full cost until checkout lifts the first click, and many stores optimise for that click rather than for the person. The result is predictable: people feel misled, abandon the order, and trust the brand a little less, whether or not they ever come back.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="evidence">
+      <div class="section-head">
+        <h2 id="evidence">The evidence</h2>
+        <p class="lead">Unexpected extra costs are the single most common reason people abandon an online order. These are industry figures, not our own.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <b class="num">~70%</b>
+          <span>of online shopping carts are abandoned before the order is placed.</span>
+          <cite>Baymard Institute, aggregate of 49 studies</cite>
+        </div>
+        <div class="stat">
+          <b class="num">48%</b>
+          <span>of people who abandon a cart say it was because extra costs — shipping, tax and fees — were too high. It is the number-one reason given.</span>
+          <cite>Baymard Institute checkout research</cite>
+        </div>
+        <div class="stat fill">
+          <b class="num">$0</b>
+          <span>surprise fees a shopper should ever meet at the final step. That is the rule this store is built on.</span>
+        </div>
+      </div>
+      <p class="source">Figures are from Baymard Institute's long-running checkout-usability research, widely cited across the industry. If you are adapting this template for a real store, confirm the latest numbers and sources before you publish them.</p>
+    </section>
+
+    <section aria-labelledby="how">
+      <div class="section-head">
+        <h2 id="how">How a hidden-fee checkout plays out</h2>
+        <p class="lead">The same order, step by step, in a store that saves the costs for last.</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><b>You choose a $40 item.</b><p>The price looks good, so you head to checkout.</p></li>
+        <li class="step"><b>You hand over your details.</b><p>Name, email, full delivery address — several minutes of effort before any total appears.</p></li>
+        <li class="step bad"><b>The real cost arrives last.</b><p>$12 delivery and $8 tax appear on the final screen. The $40 decision is now a $60 bill.</p></li>
+        <li class="step bad"><b>You leave — and the store blames "the market."</b><p>One more abandoned cart, and a shopper who trusts the next store a little less.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="instead">
+      <div class="section-head">
+        <h2 id="instead">What we do instead</h2>
+        <p class="lead">Every one of these is live on our checkout page.</p>
+      </div>
+      <div class="features">
+        <div class="feature"><span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>The full total, up front</b><p>Delivery, tax and any import duty are included before you type a single detail.</p></div></div>
+        <div class="feature"><span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Every line explained</b><p>We show how each charge is worked out — down to the tax rate and what it applies to.</p></div></div>
+        <div class="feature"><span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>We say why the total changed</b><p>Change the delivery speed or country and we tell you, in words, exactly what moved.</p></div></div>
+        <div class="feature"><span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>No dark patterns</b><p>Gift wrap and marketing emails start switched off. No countdown timers, no pre-ticked boxes.</p></div></div>
+      </div>
+    </section>
+
+    <div class="cta">
+      <div>
+        <h2>See it on a real checkout.</h2>
+        <p>The total you see is the total you pay. Try it — change the country, add a code, watch the breakdown.</p>
+      </div>
+      <a class="btn" href="no-surprise-checkout.html">Go to checkout</a>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <span class="brand">Northfold</span>
+        <p class="small muted" style="margin-top:6px">The total you see is the total you pay.</p>
+      </div>
+      <nav class="fnav" aria-label="Footer">
+        <a href="no-surprise-checkout.html">Checkout</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="mailto:help@example.com">Get help</a>
+      </nav>
+    </div>
+    <p class="legal">© <span id="yr"></span> Northfold · Sample template. Replace the brand, copy and figures before using it for a real store.</p>
+  </div>
+</footer>
+
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>

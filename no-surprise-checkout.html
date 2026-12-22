@@ -45,7 +45,11 @@
   /* ---------- Header ---------- */
   .top { background: var(--surface); border-bottom: 1px solid var(--line); }
   .top .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 16px; }
-  .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; color: inherit; }
+  .nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  .nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 
   .intro { padding: 40px 0 28px; }
   .intro h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
@@ -155,6 +159,8 @@
     .qty button { width: 36px; }
     .controls { column-gap: 10px; }
     .f.third { grid-column: span 6; }
+    .top .wrap { flex-wrap: wrap; gap: 6px 18px; min-height: 0; padding: 10px 0; }
+    .nav { gap: 16px; width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   @media print {
@@ -168,8 +174,13 @@
 
 <header class="top">
   <div class="wrap">
-    <span class="brand" data-store></span>
-    <a data-help>Get help</a>
+    <a class="brand" data-store href="no-surprise-checkout.html"></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="no-surprise-checkout.html" aria-current="page">Checkout</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a class="help" data-help>Get help</a>
+    </nav>
   </div>
 </header>
 
