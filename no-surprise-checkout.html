@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout | Northfold</title>
+<style>
+  /* ---------- Brand settings: change these to match your store ---------- */
+  :root {
+    --brand: #17456b;
+    --brand-dark: #0f3250;
+    --brand-tint: #e8f0f6;
+    --ink: #18222d;
+    --muted: #566573;
+    --line: #d9e0e6;
+    --field-line: #84929f;
+    --page: #f2f5f7;
+    --surface: #ffffff;
+    --good: #1b6b47;
+    --good-tint: #e6f3ec;
+    --bad: #b0291f;
+    --bad-tint: #fcedeb;
+    --radius: 8px;
+    --font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--font); }
+  h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+  fieldset { border: 0; min-width: 0; }
+  ul { list-style: none; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--brand); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  h1:focus, h2:focus { outline: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  .top { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 16px; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+
+  .intro { padding: 40px 0 28px; }
+  .intro h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
+  .intro p { margin-top: 10px; max-width: 60ch; color: var(--muted); }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; align-items: start; padding-bottom: 64px; }
+  .stack { display: grid; gap: 20px; min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .card > h2, .summary h2 { font-size: 19px; line-height: 1.3; font-weight: 650; }
+  .card > .lead { margin-top: 4px; color: var(--muted); font-size: 15px; }
+
+  /* ---------- Bag ---------- */
+  .item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .thumb { width: 72px; height: 72px; border-radius: 6px; background: var(--brand-tint); overflow: hidden; }
+  .thumb svg, .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .item h3 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .item .price { font-weight: 600; text-align: right; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--field-line); border-radius: 6px; }
+  .qty button { width: 40px; height: 40px; border: 0; background: none; cursor: pointer; font-size: 18px; line-height: 1; border-radius: 5px; }
+  .qty button:hover:not(:disabled) { background: var(--brand-tint); }
+  .qty button:disabled { color: #a9b4bd; cursor: not-allowed; }
+  .qty output { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+  .link { border: 0; background: none; padding: 8px 0; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 15px; }
+  .link:hover { color: var(--brand-dark); }
+
+  /* ---------- Fields ---------- */
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .f { grid-column: span 6; min-width: 0; }
+  .f.half { grid-column: span 3; }
+  .f.third { grid-column: span 2; }
+  .f label, .promo label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .f label span { font-weight: 400; color: var(--muted); }
+  .f input, .f select, .promo input {
+    width: 100%; height: 48px; padding: 0 12px; background: var(--surface);
+    border: 1px solid var(--field-line); border-radius: 6px;
+  }
+  .f input:focus, .f select:focus, .promo input:focus { outline: 3px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+  [aria-invalid="true"] { border-color: var(--bad) !important; box-shadow: inset 0 0 0 1px var(--bad); }
+  .err { margin-top: 6px; color: var(--bad); font-size: 14px; }
+
+  .options { display: grid; gap: 10px; margin-top: 18px; }
+  .options legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px; }
+  .opt { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .opt:hover { border-color: var(--field-line); }
+  .opt:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); box-shadow: inset 0 0 0 1px var(--brand); }
+  .opt input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); }
+  .opt b { display: block; font-weight: 600; }
+  .opt .num { font-weight: 600; }
+  .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; cursor: pointer; }
+  .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); }
+  .note { margin-top: 18px; padding: 12px 14px; border-radius: 6px; background: var(--brand-tint); font-size: 15px; }
+
+  /* ---------- Cost breakdown ---------- */
+  .summary { position: sticky; top: 20px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 22px 24px 24px; scroll-margin-top: 12px; }
+  .lines { margin-top: 10px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .row dt { font-weight: 500; }
+  .row dt small { display: block; font-size: 13.5px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+  .row.save dd { color: var(--good); font-weight: 600; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0 12px; }
+  .total span:first-child { font-size: 17px; font-weight: 650; }
+  .total .num { font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .change { padding: 10px 12px; border-radius: 6px; font-size: 14.5px; line-height: 1.4; background: var(--good-tint); }
+  .change.up { background: var(--brand-tint); }
+
+  .promo { margin-top: 14px; }
+  .promo > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .promo input { height: 44px; text-transform: uppercase; }
+  .promo input::placeholder { text-transform: none; }
+  .btn { border: 1px solid var(--brand); border-radius: 6px; background: var(--surface); color: var(--brand); font-weight: 600; padding: 0 18px; min-height: 44px; cursor: pointer; }
+  .btn:hover { background: var(--brand-tint); }
+  .btn.pay { width: 100%; min-height: 54px; margin-top: 16px; background: var(--brand); color: #fff; font-size: 18px; }
+  .btn.pay:hover { background: var(--brand-dark); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .after { margin-top: 14px; display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  .alert { margin-top: 14px; padding: 12px 14px; border-radius: 6px; background: var(--bad-tint); color: var(--bad); font-size: 15px; }
+
+  /* ---------- Mobile total bar ---------- */
+  .bar { display: none; }
+
+  /* ---------- Confirmation ---------- */
+  .done { max-width: 640px; margin: 40px auto 64px; }
+  .done h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.015em; font-weight: 650; }
+  .done .lead { margin-top: 8px; color: var(--muted); }
+  .done .btn { margin-top: 12px; }
+
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 104px; }
+    .summary { position: static; }
+    .bar {
+      display: flex; position: fixed; inset: auto 0 0; z-index: 5; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgb(24 34 45 / .08);
+    }
+    .bar span { display: block; font-size: 13px; color: var(--muted); }
+    .bar strong { font-size: 21px; line-height: 1.2; }
+    .bar a { padding: 10px 0; font-weight: 600; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 16px; }
+    .intro { padding: 28px 0 20px; }
+    .card, .summary { padding: 20px 16px; }
+    .item { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; }
+    .thumb { width: 60px; height: 60px; }
+    .qty button { width: 36px; }
+    .controls { column-gap: 10px; }
+    .f.third { grid-column: span 6; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; }
+    .top a, .done .btn { display: none; }
+    .card { border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand" data-store></span>
+    <a data-help>Get help</a>
+  </div>
+</header>
+
+<main class="wrap" id="checkout-view">
+  <div class="intro">
+    <h1>The total you see is the total you pay</h1>
+    <p>Delivery, tax and any import duty are already included. Nothing is added at the last step.</p>
+  </div>
+
+  <div class="layout">
+    <form id="checkout" class="stack" novalidate>
+
+      <section class="card" aria-labelledby="bag-h">
+        <h2 id="bag-h" tabindex="-1">Your bag</h2>
+        <ul id="bag"></ul>
+        <p id="bag-empty" class="note" hidden>Your bag is empty. <button type="button" class="link" id="restore">Put the items back</button></p>
+      </section>
+
+      <section class="card" aria-labelledby="dest-h">
+        <h2 id="dest-h">Destination and delivery</h2>
+        <p class="lead">We ask this before your details because it sets your delivery cost and tax.</p>
+        <div class="grid">
+          <div class="f half" id="country-wrap">
+            <label for="country">Country</label>
+            <select id="country" autocomplete="country"></select>
+          </div>
+          <div class="f half" id="region-wrap">
+            <label for="region">State</label>
+            <select id="region" autocomplete="address-level1"></select>
+          </div>
+        </div>
+        <fieldset class="options">
+          <legend>Delivery speed</legend>
+          <div id="shipping" class="stack" style="gap:10px"></div>
+        </fieldset>
+        <label class="check">
+          <input type="checkbox" id="gift">
+          <span>Add gift wrapping for <span class="num" id="gift-price"></span><br><span class="small muted">Optional. One box, with a handwritten card.</span></span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="addr-h">
+        <h2 id="addr-h">Contact and address</h2>
+        <div class="grid">
+          <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="email" aria-describedby="email-hint"><p id="email-hint" class="small muted" style="margin-top:6px">For your receipt and delivery updates.</p></div>
+          <div class="f"><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+          <div class="f"><label for="address">Street address</label><input id="address" autocomplete="address-line1"></div>
+          <div class="f"><label for="address2">Apartment, suite or unit <span>(optional)</span></label><input id="address2" autocomplete="address-line2"></div>
+          <div class="f half"><label for="city">City</label><input id="city" autocomplete="address-level2"></div>
+          <div class="f half"><label for="postal" id="postal-label"></label><input id="postal" autocomplete="postal-code"></div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="news">
+          <span>Email me about new products and offers</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="pay-h">
+        <h2 id="pay-h">Payment</h2>
+        <p class="note" id="demo-note" hidden>Demo mode: no payment is taken. Use test card 4242 4242 4242 4242 with any future date and any 3 digits.</p>
+        <fieldset class="options">
+          <legend>Pay with</legend>
+          <div id="payment" class="stack" style="gap:10px"></div>
+        </fieldset>
+        <!-- LIVE STORES: replace this block with your payment provider's hosted
+             fields (Stripe Elements, Paystack, Adyen...). Never collect or send
+             raw card numbers through your own page or server. -->
+        <div class="grid" id="card-fields">
+          <div class="f"><label for="card">Card number</label><input id="card" inputmode="numeric" autocomplete="cc-number" maxlength="23"></div>
+          <div class="f half"><label for="exp">Expiry <span>(MM/YY)</span></label><input id="exp" inputmode="numeric" autocomplete="cc-exp" maxlength="5"></div>
+          <div class="f half"><label for="cvc">Security code</label><input id="cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4"></div>
+        </div>
+        <p class="note" id="redirect-note" hidden></p>
+      </section>
+    </form>
+
+    <aside class="summary" id="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" tabindex="-1">Full cost breakdown</h2>
+      <dl class="lines" id="lines"></dl>
+      <div class="total"><span>Total to pay</span><span class="num" data-total></span></div>
+      <p class="change" id="change" role="status"></p>
+
+      <form class="promo" id="promo-form" novalidate>
+        <label for="promo">Discount code</label>
+        <div><input id="promo" autocomplete="off" placeholder="Enter code"><button class="btn" id="promo-btn">Apply</button></div>
+        <p class="err" id="promo-err" role="alert" hidden></p>
+      </form>
+
+      <p class="alert" id="form-alert" role="alert" hidden></p>
+      <button class="btn pay" id="pay" type="submit" form="checkout">Pay <span class="num" data-total></span></button>
+      <ul class="after" id="after"></ul>
+    </aside>
+  </div>
+</main>
+
+<div class="bar" id="bar">
+  <div><span>Total to pay</span><strong class="num" data-total></strong></div>
+  <a href="#summary">See breakdown</a>
+</div>
+
+<main class="wrap" id="done-view" hidden>
+  <section class="card done">
+    <h1 id="done-h" tabindex="-1"></h1>
+    <p class="lead" id="done-lead"></p>
+    <dl class="lines" id="done-lines"></dl>
+    <div class="total"><span id="done-total-label"></span><span class="num" id="done-total"></span></div>
+    <button type="button" class="btn" id="print">Print receipt</button>
+  </section>
+</main>
+
+<script>
+/* =====================================================================
+   STORE SETTINGS: everything a store owner needs to change is here.
+   - Money is in the smallest unit (cents): 4800 means $48.00.
+   - Tax and duty rates are SAMPLES. Replace them with rates confirmed by
+     your accountant, or with a live tax service.
+   - Prices shown in a browser can be edited by the customer. Your server
+     must recalculate the total before charging.
+   ===================================================================== */
+const CONFIG = {
+  store: "Northfold",
+  helpEmail: "help@example.com",
+  demo: true,                 // set to false once onPlaceOrder is connected
+  currency: "USD",
+  currencyName: "US dollars",
+  homeCountry: "US",
+  locale: "en-US",
+  giftWrap: 500,
+  returnDays: 30,
+  maxQty: 10,
+  // Days with no delivery (MM-DD), besides weekends. Add your courier's dates.
+  holidays: ["12-25", "12-26", "01-01"],
+
+  // Use `image: "photo.jpg"` for a real photo, or keep the built-in `art`.
+  items: [
+    { id: "throw", name: "Woven wool throw", detail: "Slate, 130 × 170 cm", price: 8900, qty: 1, art: "throw" },
+    { id: "mug",   name: "Stoneware mug",    detail: "Ocean glaze, 350 ml", price: 2400, qty: 2, art: "mug" },
+    { id: "lamp",  name: "Reading lamp",     detail: "Brass, LED bulb included", price: 6500, qty: 1, art: "lamp" }
+  ],
+
+  // type "percent": value 10 = 10% off items. type "fixed": value in cents.
+  promos: { WELCOME10: { type: "percent", value: 10 }, SAVE15: { type: "fixed", value: 1500 } },
+
+  // taxOnDelivery: also charge tax on delivery and duty. days: working days [min, max].
+  countries: {
+    US: {
+      name: "United States", regionLabel: "State", postalLabel: "ZIP code", postalRequired: true,
+      taxName: "sales tax", taxOnDelivery: false, dutyRate: 0, returnCost: 0,
+      regions: { CA: ["California", 7.25], NY: ["New York", 4], OR: ["Oregon", 0], TX: ["Texas", 6.25] },
+      shipping: [
+        { id: "standard", name: "Standard", price: 600, days: [3, 5] },
+        { id: "express", name: "Express", price: 1400, days: [1, 2] }
+      ]
+    },
+    GB: {
+      name: "United Kingdom", postalLabel: "Postcode", postalRequired: true,
+      taxName: "VAT", taxRate: 20, taxOnDelivery: true, dutyRate: 4, returnCost: 900,
+      shipping: [
+        { id: "standard", name: "Standard", price: 1500, days: [6, 9] },
+        { id: "express", name: "Express", price: 2900, days: [2, 4] }
+      ]
+    },
+    DE: {
+      name: "Germany", postalLabel: "Postal code", postalRequired: true,
+      taxName: "VAT", taxRate: 19, taxOnDelivery: true, dutyRate: 4, returnCost: 1100,
+      shipping: [
+        { id: "standard", name: "Standard", price: 1600, days: [6, 10] },
+        { id: "express", name: "Express", price: 3100, days: [2, 4] }
+      ]
+    },
+    NG: {
+      name: "Nigeria", postalLabel: "Postal code", postalRequired: false,
+      taxName: "VAT", taxRate: 7.5, taxOnDelivery: true, dutyRate: 10, returnCost: 1800,
+      shipping: [
+        { id: "standard", name: "Standard", price: 2200, days: [8, 14] },
+        { id: "express", name: "Express", price: 3900, days: [3, 5] }
+      ]
+    }
+  },
+
+  // fee: any charge for using this method, in cents. It appears in the breakdown.
+  payments: [
+    { id: "card", name: "Credit or debit card", fee: 0 },
+    { id: "paypal", name: "PayPal", fee: 0 }
+  ],
+
+  // Connect your backend or n8n webhook here. `order` never contains card data.
+  // Return { orderId } on success; throw an Error to show a failure message.
+  async onPlaceOrder(order) {
+    if (!CONFIG.demo) throw new Error("onPlaceOrder is not connected yet.");
+    console.info("Demo order", order);
+    return { orderId: "DEMO-1001" };
+  }
+};
+
+const ART = {
+  throw: '<rect x="14" y="22" width="44" height="30" rx="4" fill="#5c7386"/><path d="M14 32h44M14 42h44" stroke="#c9d6e0" stroke-width="3"/><path d="M18 52v6M26 52v6M34 52v6M42 52v6M50 52v6" stroke="#5c7386" stroke-width="2.5" stroke-linecap="round"/>',
+  mug: '<path d="M47 30h5a7 7 0 0 1 0 14h-5" fill="none" stroke="#2b6c86" stroke-width="4"/><path d="M19 23h29v24a7 7 0 0 1-7 7H26a7 7 0 0 1-7-7z" fill="#2b6c86"/><path d="M19 23h29v9c-7 5-10-2-15 1s-9 3-14 0z" fill="#8fc0cf"/>',
+  lamp: '<path d="M36 34v22M25 57h22" stroke="#a37b34" stroke-width="4" stroke-linecap="round"/><path d="M28 15h16l8 20H20z" fill="#d9b267"/>'
+};
+
+/* ---------- Helpers and state ---------- */
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(k => k != null));
+  return n;
+};
+const fmt = new Intl.NumberFormat(CONFIG.locale, { style: "currency", currency: CONFIG.currency });
+const money = cents => fmt.format(cents / 100);
+const minus = cents => "\u2212" + money(cents);
+const freshItems = () => CONFIG.items.map(i => ({ ...i }));
+
+const state = {
+  items: freshItems(),
+  country: CONFIG.homeCountry,
+  region: Object.keys(CONFIG.countries[CONFIG.homeCountry].regions || {})[0] || null,
+  shipping: CONFIG.countries[CONFIG.homeCountry].shipping[0].id,
+  payment: CONFIG.payments[0].id,
+  gift: false,
+  promo: null
+};
+let lastTotal = null;
+
+/* ---------- Pricing: one function produces every number on the page ---------- */
+function quote() {
+  const c = CONFIG.countries[state.country];
+  const ship = c.shipping.find(s => s.id === state.shipping);
+  const pay = CONFIG.payments.find(p => p.id === state.payment);
+  const count = state.items.reduce((n, i) => n + i.qty, 0);
+  const items = state.items.reduce((n, i) => n + i.price * i.qty, 0);
+  const empty = count === 0;
+
+  const promo = state.promo && CONFIG.promos[state.promo];
+  const discount = !promo ? 0 : promo.type === "percent"
+    ? Math.round(items * promo.value / 100) : Math.min(promo.value, items);
+  const goods = items - discount;
+  const gift = state.gift && !empty ? CONFIG.giftWrap : 0;
+  const delivery = empty ? 0 : ship.price;
+  const duty = Math.round(goods * c.dutyRate / 100);
+  const region = c.regions && c.regions[state.region];
+  const taxRate = region ? region[1] : c.taxRate;
+  const taxable = empty ? 0 : goods + gift + (c.taxOnDelivery ? delivery + duty : 0);
+  const tax = Math.round(taxable * taxRate / 100);
+  const fee = empty ? 0 : pay.fee;
+  const total = goods + gift + delivery + duty + tax + fee;
+
+  const abroad = state.country !== CONFIG.homeCountry;
+  const lines = [{ label: `Items (${count})`, amount: items }];
+  if (discount) lines.push({ label: `Discount ${state.promo}`, amount: -discount,
+    why: promo.type === "percent" ? `${promo.value}% off ${money(items)}` : "Taken off your items" });
+  lines.push({ label: `${ship.name} delivery`, amount: delivery, why: `Arrives ${arrival(ship.days)}` });
+  if (gift) lines.push({ label: "Gift wrapping", amount: gift, why: "You added this" });
+  if (abroad) lines.push({ label: "Import duty", amount: duty,
+    why: `${c.dutyRate}% of ${money(goods)}, paid for you. Nothing due at the door.` });
+  lines.push({ label: `${region ? region[0] : c.name} ${c.taxName}`, amount: tax,
+    why: taxRate === 0 ? "This destination has no tax"
+      : `${taxRate}% of ${money(taxable)}${c.taxOnDelivery ? ", including delivery and duty" : ""}` });
+  lines.push({ label: "Payment and service fees", amount: fee, why: fee ? `Charged for paying with ${pay.name}` : "We don't charge any" });
+
+  return { lines, total, count, items, discount, delivery, gift, duty, tax, fee, abroad, country: c, ship, pay };
+}
+
+const two = n => String(n).padStart(2, "0");
+const isHoliday = d => CONFIG.holidays.includes(two(d.getMonth() + 1) + "-" + two(d.getDate()));
+function addWorkingDays(n) {
+  const d = new Date();
+  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !isHoliday(d)) n--; }
+  return d;
+}
+function arrival([min, max]) {
+  const f = d => d.toLocaleDateString(CONFIG.locale, { weekday: "short", month: "short", day: "numeric" });
+  return `${f(addWorkingDays(min))} to ${f(addWorkingDays(max))} (estimate)`;
+}
+
+/* ---------- Rendering ---------- */
+function renderLines(target, lines) {
+  target.replaceChildren(...lines.map(l => el("div", { className: "row" + (l.amount < 0 ? " save" : "") },
+    el("dt", {}, l.label, l.why ? el("small", { textContent: l.why }) : null),
+    el("dd", { className: "num", textContent: l.amount < 0 ? minus(-l.amount) : money(l.amount) }))));
+}
+
+function renderBag() {
+  $("bag").replaceChildren(...state.items.map(item => {
+    const thumb = el("div", { className: "thumb" });
+    if (item.image) thumb.append(el("img", { src: item.image, alt: "" }));
+    else thumb.innerHTML = `<svg viewBox="0 0 72 72" aria-hidden="true">${ART[item.art] || ""}</svg>`;
+
+    const out = el("output", { textContent: item.qty });
+    const price = el("p", { className: "price num", textContent: money(item.price * item.qty) });
+    const step = (delta, sign, word) => {
+      const b = el("button", { type: "button", textContent: sign });
+      b.setAttribute("aria-label", `${word} quantity of ${item.name}`);
+      b.onclick = () => {
+        item.qty += delta;
+        out.textContent = item.qty;
+        price.textContent = money(item.price * item.qty);
+        sync();
+        update(`${item.name} quantity is now ${item.qty}`);
+      };
+      return b;
+    };
+    const less = step(-1, "\u2212", "Decrease"), more = step(1, "+", "Increase");
+    const sync = () => { less.disabled = item.qty <= 1; more.disabled = item.qty >= CONFIG.maxQty; };
+    sync();
+
+    const remove = el("button", { type: "button", className: "link", textContent: "Remove" });
+    remove.setAttribute("aria-label", `Remove ${item.name}`);
+    remove.onclick = () => {
+      state.items = state.items.filter(i => i !== item);
+      renderBag();
+      update(`${item.name} removed`);
+      $("bag-h").focus();
+    };
+    return el("li", { className: "item" }, thumb,
+      el("div", {}, el("h3", { textContent: item.name }),
+        el("p", { className: "small muted", textContent: item.detail }),
+        el("p", { className: "small muted", textContent: `${money(item.price)} each` }),
+        el("div", { className: "controls" }, el("div", { className: "qty" }, less, out, more), remove)),
+      price);
+  }));
+  $("bag-empty").hidden = state.items.length > 0;
+}
+
+function radio(group, opt, note, amount, checked, onPick) {
+  const input = el("input", { type: "radio", name: group, value: opt.id, checked });
+  input.onchange = onPick;
+  return el("label", { className: "opt" }, input,
+    el("span", {}, el("b", { textContent: opt.name }), note ? el("span", { className: "small muted", textContent: note }) : null),
+    el("span", { className: "num", textContent: amount }));
+}
+
+function renderDestination() {
+  const c = CONFIG.countries[state.country];
+  $("region-wrap").hidden = !c.regions;
+  $("country-wrap").classList.toggle("half", !!c.regions);
+  if (c.regions) {
+    document.querySelector('label[for="region"]').textContent = c.regionLabel;
+    $("region").replaceChildren(...Object.entries(c.regions).map(([k, r]) => new Option(r[0], k, false, k === state.region)));
+  }
+  $("postal-label").replaceChildren(c.postalLabel, ...(c.postalRequired ? [] : [" ", el("span", { textContent: "(optional)" })]));
+  setError("postal", "");
+  $("shipping").replaceChildren(...c.shipping.map(s => radio("shipping", s, `Arrives ${arrival(s.days)}`, money(s.price), s.id === state.shipping, () => {
+    state.shipping = s.id;
+    update(`${s.name} delivery selected`);
+  })));
+}
+
+function renderPayment() {
+  const isCard = state.payment === "card";
+  $("card-fields").hidden = !isCard;
+  $("redirect-note").hidden = isCard;
+}
+
+function update(reason) {
+  const q = quote();
+  renderLines($("lines"), q.lines);
+  document.querySelectorAll("[data-total]").forEach(n => n.textContent = money(q.total));
+  $("pay").disabled = q.count === 0;
+  $("redirect-note").textContent = `You'll approve exactly ${money(q.total)} on ${q.pay.name}, then return here.`;
+
+  const box = $("change");
+  const diff = lastTotal === null ? 0 : q.total - lastTotal;
+  box.classList.toggle("up", diff > 0);
+  box.textContent = !reason ? "This is the full amount. It only changes if you change your order."
+    : diff === 0 ? `${reason}. Your total stays the same.`
+    : `${reason}. Your total went ${diff > 0 ? "up" : "down"} by ${money(Math.abs(diff))}.`;
+  lastTotal = q.total;
+
+  const returns = q.country.returnCost ? `Return postage costs ${money(q.country.returnCost)}` : "Return postage is free";
+  const notes = ["One payment. Nothing renews.", `Returns accepted for ${CONFIG.returnDays} days. ${returns}.`];
+  if (q.abroad) notes.push(`Charged in ${CONFIG.currencyName}. Your bank may add its own exchange fee.`);
+  $("after").replaceChildren(...notes.map(t => el("li", { textContent: t })));
+}
+
+/* ---------- Validation ---------- */
+function setError(id, msg) {
+  const input = $(id);
+  let p = $(id + "-err");
+  if (!p) { p = el("p", { id: id + "-err", className: "err" }); input.after(p); }
+  p.textContent = msg;
+  p.hidden = !msg;
+  input.setAttribute("aria-invalid", msg ? "true" : "false");
+  const hint = $(id + "-hint") ? id + "-hint" : "";
+  const described = [msg ? id + "-err" : "", hint].filter(Boolean).join(" ");
+  described ? input.setAttribute("aria-describedby", described) : input.removeAttribute("aria-describedby");
+}
+const val = id => $(id).value.trim();
+const luhn = n => [...n].reverse().reduce((s, d, i) => { d = +d; if (i % 2) { d *= 2; if (d > 9) d -= 9; } return s + d; }, 0) % 10 === 0;
+const RULES = {
+  email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")) ? "" : "Enter an email address, like name@example.com",
+  name: () => val("name") ? "" : "Enter your full name",
+  address: () => val("address") ? "" : "Enter your street address",
+  city: () => val("city") ? "" : "Enter your city",
+  postal: () => {
+    const c = CONFIG.countries[state.country];
+    return val("postal") || !c.postalRequired ? "" : `Enter your ${c.postalLabel === "ZIP code" ? "ZIP code" : c.postalLabel.toLowerCase()}`;
+  },
+  card: () => {
+    if (state.payment !== "card") return "";
+    const n = val("card").replace(/\D/g, "");
+    return n.length >= 13 && luhn(n) ? "" : "Check the card number. It doesn't look complete or correct";
+  },
+  exp: () => {
+    if (state.payment !== "card") return "";
+    const m = val("exp").match(/^(0[1-9]|1[0-2])\/(\d\d)$/);
+    if (!m) return "Enter the expiry date as MM/YY";
+    return new Date(2000 + +m[2], +m[1], 1) > new Date() ? "" : "This card has expired. Use another card";
+  },
+  cvc: () => state.payment !== "card" || /^\d{3,4}$/.test(val("cvc")) ? "" : "Enter the 3 or 4 digit security code"
+};
+
+/* ---------- Events ---------- */
+$("country").onchange = e => {
+  state.country = e.target.value;
+  const c = CONFIG.countries[state.country];
+  state.region = c.regions ? Object.keys(c.regions)[0] : null;
+  if (!c.shipping.some(s => s.id === state.shipping)) state.shipping = c.shipping[0].id;
+  renderDestination();
+  update(`Delivering to ${c.regions ? c.regions[state.region][0] + ", " : ""}${c.name}`);
+};
+$("region").onchange = e => {
+  state.region = e.target.value;
+  update(`Delivering to ${CONFIG.countries[state.country].regions[state.region][0]}`);
+};
+$("gift").onchange = e => { state.gift = e.target.checked; update(state.gift ? "Gift wrapping added" : "Gift wrapping removed"); };
+$("restore").onclick = () => { state.items = freshItems(); renderBag(); update("Items put back"); $("bag-h").focus(); };
+
+$("promo-form").onsubmit = e => {
+  e.preventDefault();
+  const fail = msg => { $("promo-err").textContent = msg; $("promo-err").hidden = !msg; $("promo").setAttribute("aria-invalid", msg ? "true" : "false"); };
+  if (state.promo) {
+    const old = state.promo;
+    state.promo = null;
+    $("promo").value = ""; $("promo").readOnly = false; $("promo-btn").textContent = "Apply";
+    fail(""); update(`${old} removed`);
+    return;
+  }
+  const code = val("promo").toUpperCase();
+  if (!code) return fail("Enter a code first");
+  if (!Object.hasOwn(CONFIG.promos, code)) return fail(`${code} isn't a valid code. Your total hasn't changed.`);
+  fail("");
+  state.promo = code;
+  $("promo").value = code; $("promo").readOnly = true; $("promo-btn").textContent = "Remove";
+  update(`${code} applied`);
+};
+
+$("card").oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})(?=.)/g, "$1 "); };
+$("exp").oninput = e => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; };
+$("cvc").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); };
+Object.keys(RULES).forEach(id => {
+  $(id).addEventListener("blur", () => { if (val(id)) setError(id, RULES[id]()); });
+  $(id).addEventListener("input", () => { if ($(id).getAttribute("aria-invalid") === "true") setError(id, RULES[id]()); });
+});
+
+$("checkout").onsubmit = async e => {
+  e.preventDefault();
+  if ($("pay").disabled) return;
+  const bad = Object.keys(RULES).filter(id => { const m = RULES[id](); setError(id, m); return m; });
+  const alert = $("form-alert");
+  alert.hidden = !bad.length;
+  if (bad.length) {
+    alert.textContent = bad.length === 1 ? "One field needs your attention." : `${bad.length} fields need your attention.`;
+    $(bad[0]).focus();
+    return;
+  }
+
+  const q = quote();
+  const order = {
+    currency: CONFIG.currency,
+    items: state.items.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+    destination: { country: state.country, region: state.region },
+    shippingMethod: state.shipping, paymentMethod: state.payment, promoCode: state.promo, giftWrap: state.gift,
+    amounts: { items: q.items, discount: q.discount, delivery: q.delivery, giftWrap: q.gift, duty: q.duty, tax: q.tax, fees: q.fee, total: q.total },
+    customer: { email: val("email"), name: val("name"), address: val("address"), address2: val("address2"), city: val("city"), postal: val("postal"), marketingOptIn: $("news").checked }
+  };
+
+  // Freeze the page while paying, so the amount charged is the amount shown.
+  $("checkout-view").inert = true;
+  $("pay").disabled = true;
+  try {
+    const { orderId } = await CONFIG.onPlaceOrder(order);
+    ["card", "exp", "cvc"].forEach(id => $(id).value = "");
+    $("done-h").textContent = CONFIG.demo ? "Demo order complete" : "Thank you. Your order is placed";
+    $("done-lead").textContent = CONFIG.demo
+      ? `Order ${orderId}. No payment was taken and no email was sent.`
+      : `Order ${orderId}. We'll send your receipt to ${order.customer.email}.`;
+    $("done-total-label").textContent = CONFIG.demo ? "Total (not charged)" : "Total paid";
+    $("done-total").textContent = money(q.total);
+    renderLines($("done-lines"), q.lines);
+    $("checkout-view").hidden = $("bar").hidden = true;
+    $("done-view").hidden = false;
+    scrollTo(0, 0);
+    $("done-h").focus();
+  } catch (err) {
+    console.error(err);
+    $("checkout-view").inert = false;
+    $("pay").disabled = false;
+    alert.textContent = `We couldn't confirm your order. Before trying again, check your email for a receipt or contact ${CONFIG.helpEmail}.`;
+    alert.hidden = false;
+  }
+};
+$("print").onclick = () => window.print();
+
+/* ---------- Start ---------- */
+document.title = `Checkout | ${CONFIG.store}`;
+document.querySelector("[data-store]").textContent = CONFIG.store;
+document.querySelector("[data-help]").href = `mailto:${CONFIG.helpEmail}`;
+$("demo-note").hidden = !CONFIG.demo;
+$("gift-price").textContent = money(CONFIG.giftWrap);
+$("country").replaceChildren(...Object.entries(CONFIG.countries).map(([k, c]) => new Option(c.name, k, false, k === state.country)));
+$("payment").replaceChildren(...CONFIG.payments.map(p => radio("payment", p, "", p.fee ? `+${money(p.fee)}` : "No fee", p.id === state.payment, () => {
+  state.payment = p.id;
+  renderPayment();
+  update(`Paying with ${p.name}`);
+})));
+renderBag();
+renderDestination();
+renderPayment();
+update();
+new IntersectionObserver(([entry]) => { if ($("done-view").hidden) $("bar").hidden = entry.isIntersecting; }).observe($("summary"));
+</script>
+</body>
+</html>
